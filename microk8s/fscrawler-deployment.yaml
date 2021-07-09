@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    kompose.cmd: kompose --file docker-compose3.yml --volumes hostPath convert
+    kompose.cmd: kompose --volumes hostPath convert
     kompose.version: 1.22.0 (955b78124)
   creationTimestamp: null
   labels:
@@ -18,40 +18,33 @@ spec:
   template:
     metadata:
       annotations:
-        kompose.cmd: kompose --file docker-compose3.yml --volumes hostPath convert
+        kompose.cmd: kompose --volumes hostPath convert
         kompose.version: 1.22.0 (955b78124)
       creationTimestamp: null
       labels:
-        io.kompose.network/fscrawler-net: "true"
         io.kompose.service: fscrawler
     spec:
       containers:
-        #- command: [ "/bin/bash", "-c", "--" ]
-        #  args: [ "while true; do sleep 30; done;" ]
         - args:
-            - fscrawler
-            - --rest
+            - --trace
+            - --config_dir
+            - /usr/share/fscrawler/config
             - docker-compose
-          image: dadoonet/fscrawler:2.6-SNAPSHOT
+          image: localhost:32000/fscrawler
           name: fscrawler
           resources: {}
           volumeMounts:
-            - mountPath: /usr/share/fscrawler/logs
+            - mountPath: /usr/share/fscrawler/data/
               name: fscrawler-hostpath0
-            - mountPath: /tmp/es
-              name: fscrawler-hostpath1
               readOnly: true
-            - mountPath: /root/.fscrawler
-              name: fscrawler-hostpath2
+            - mountPath: /usr/share/fscrawler/config-mount/docker-compose
+              name: fscrawler-hostpath1
       restartPolicy: Always
       volumes:
         - hostPath:
-            path: /media/tb2/docker-fscrawler/logs
+            path: /home/alice/ownCloud/
           name: fscrawler-hostpath0
         - hostPath:
-            path: /home/alice/ownCloud/
+            path: /media/tb2/docker-fscrawler/config/docker-compose
           name: fscrawler-hostpath1
-        - hostPath:
-            path: /media/tb2/docker-fscrawler/config
-          name: fscrawler-hostpath2
 status: {}

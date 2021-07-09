@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose --volumes hostPath convert
+    kompose.version: 1.22.0 (955b78124)
+  creationTimestamp: null
+  labels:
+    io.kompose.service: tester
+  name: tester
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: tester
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose --volumes hostPath convert
+        kompose.version: 1.22.0 (955b78124)
+      creationTimestamp: null
+      labels:
+        io.kompose.service: tester
+    spec:
+      containers:
+        - image: localhost:32000/tester
+          name: tester
+          resources: {}
+          volumeMounts:
+            - mountPath: /usr/share/fscrawler/data/
+              name: tester-hostpath0
+              readOnly: true
+      restartPolicy: Always
+      volumes:
+        - hostPath:
+            path: /home/alice/ownCloud/
+          name: tester-hostpath0
+status: {}
